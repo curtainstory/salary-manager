@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Salary Manager",
+  "short_name": "Salary Manager",
+  "description": "Employee salary, advance and payment tracker",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f4ef",
+  "theme_color": "#6f4938",
+  "icons": [
+    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}

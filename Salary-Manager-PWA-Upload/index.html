@@ -1,0 +1,2380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8a3d52">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <meta name="description" content="Modern employee salary and advance payment ledger.">
+  <title>Salary Manager</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =====================================================================
+       FLORAL BOTANICAL DESIGN TOKENS & THEME
+       Soft blush ivory, deep botanical rose/plum, and sage leaf green
+       ===================================================================== */
+    :root {
+      --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-display: 'Plus Jakarta Sans', var(--font-sans);
+
+      --bg: #fdf8f7;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --surface-soft: #fcf4f5;
+      --surface-tint: #f6e9ec;
+
+      --text: #2e1f24;
+      --text-secondary: #583f47;
+      --muted: #7c656c;
+      --line: #eadde0;
+      --line-strong: #d8c3c8;
+
+      --brand: #8a3d52;
+      --brand-mid: #a34d64;
+      --brand-hover: #6f2e40;
+      --brand-soft: #f6e9ec;
+      --brand-ring: rgba(138, 61, 82, 0.2);
+
+      --green: #2d6a56;
+      --green-bg: #e8f4ef;
+      --green-border: #c5e3d7;
+
+      --red: #b5384a;
+      --red-bg: #fcecef;
+      --red-border: #f3c8d0;
+
+      --whatsapp: #237452;
+      --whatsapp-hover: #1b5c41;
+      --whatsapp-bg: #e8f5ee;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+
+      --shadow-xs: 0 1px 2px rgba(46, 31, 36, 0.04);
+      --shadow-sm: 0 3px 12px rgba(138, 61, 82, 0.06), 0 1px 3px rgba(46, 31, 36, 0.04);
+      --shadow-md: 0 10px 28px rgba(138, 61, 82, 0.1), 0 2px 6px rgba(46, 31, 36, 0.04);
+      --shadow-lg: 0 24px 64px rgba(46, 20, 28, 0.22);
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Curated floral photography with graceful offline gradient fallbacks */
+      --floral-hero: url('https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1400&q=80');
+      --floral-card: url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=80');
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      padding-bottom: 94px;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 8% -4%, rgba(163, 77, 100, 0.1), transparent 40%),
+        radial-gradient(circle at 92% 4%, rgba(45, 106, 86, 0.07), transparent 36%),
+        radial-gradient(circle at 50% 100%, rgba(246, 233, 236, 0.85), transparent 55%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================================
+       STICKY GLASSMORPHIC TOPBAR
+       ===================================================================== */
+    .topbar {
+      height: 74px;
+      background: rgba(255, 250, 250, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 max(20px, calc((100vw - 1020px) / 2));
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--brand-mid), var(--brand));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(138, 61, 82, 0.28);
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 18%, rgba(255, 255, 255, 0.28), transparent 52%);
+      pointer-events: none;
+    }
+
+    .brand strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-tint);
+      border-radius: 13px;
+      width: 42px;
+      height: 42px;
+      color: var(--brand);
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      transition: background 0.18s var(--ease), transform 0.18s var(--ease), border-color 0.18s var(--ease);
+    }
+
+    .icon-btn:hover {
+      background: #eedbe0;
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
+       MAIN LAYOUT SHELL
+       ===================================================================== */
+    .shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    .eyebrow {
+      font-size: 10.5px;
+      letter-spacing: 0.13em;
+      font-weight: 700;
+      color: var(--brand-mid);
+      margin: 0 0 6px;
+      text-transform: uppercase;
+    }
+
+    /* =====================================================================
+       FLORAL HERO BANNER & MONTH SWITCHER
+       ===================================================================== */
+    .month-head {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      padding: 28px 26px;
+      border: 1px solid rgba(216, 195, 200, 0.9);
+      background:
+        linear-gradient(120deg, rgba(253, 248, 247, 0.94) 0%, rgba(255, 255, 255, 0.86) 55%, rgba(246, 233, 236, 0.82) 100%),
+        var(--floral-hero) center / cover no-repeat,
+        linear-gradient(135deg, #f6e9ec, #e8f4ef);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-flourish {
+      position: absolute;
+      right: -14px;
+      bottom: -22px;
+      width: 150px;
+      height: 150px;
+      color: var(--brand);
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .month-head h1 {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 4.4vw, 36px);
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .month-controls-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .today-btn {
+      height: 42px;
+      padding: 0 16px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--brand);
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.18s var(--ease);
+    }
+
+    .today-btn:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand-mid);
+    }
+
+    .month-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 4px;
+      box-shadow: var(--shadow-xs);
+      gap: 4px;
+    }
+
+    .month-pill-label {
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-nav-btn {
+      height: 36px;
+      width: 36px;
+      border: 0;
+      background: var(--surface-tint);
+      border-radius: 999px;
+      color: var(--brand);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.16s var(--ease), transform 0.16s var(--ease);
+    }
+
+    .pill-nav-btn:hover {
+      background: #ebd7dc;
+      transform: scale(1.06);
+    }
+
+    /* =====================================================================
+       MONTHLY SUMMARY CARDS
+       ===================================================================== */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 20px 0 32px;
+    }
+
+    .stat {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--line-strong);
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stat small {
+      display: block;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .stat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-tint);
+      color: var(--brand);
+      flex-shrink: 0;
+    }
+
+    .stat strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: clamp(20px, 3vw, 27px);
+      font-weight: 800;
+      margin-top: 12px;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .stat.paid .stat-icon {
+      background: var(--brand-soft);
+      color: var(--brand-mid);
+    }
+
+    .stat.balance {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 42%, var(--green-bg) 100%);
+      border-color: var(--green-border);
+    }
+
+    .stat.balance::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--green), #4b967c);
+    }
+
+    .stat.balance .stat-icon {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .stat.balance strong {
+      color: var(--green);
+    }
+
+    .stat.balance.negative {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 42%, var(--red-bg) 100%);
+      border-color: var(--red-border);
+    }
+
+    .stat.balance.negative::after {
+      background: linear-gradient(90deg, var(--red), #d45b6d);
+    }
+
+    .stat.balance.negative .stat-icon {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .stat.balance.negative strong {
+      color: var(--red);
+    }
+
+    /* =====================================================================
+       SECTION HEADINGS & BUTTONS
+       ===================================================================== */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 28px 0 14px;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.18s var(--ease);
+      white-space: nowrap;
+      min-height: 44px;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, var(--brand-mid), var(--brand));
+      color: #ffffff;
+      box-shadow: 0 5px 14px rgba(138, 61, 82, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, var(--brand), var(--brand-hover));
+      box-shadow: 0 7px 18px rgba(138, 61, 82, 0.32);
+      transform: translateY(-1px);
+    }
+
+    .btn-sm {
+      padding: 9px 15px;
+      font-size: 13px;
+      border-radius: 11px;
+      min-height: 40px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-tint);
+      color: var(--brand);
+      border-color: var(--line);
+    }
+
+    .btn-secondary:hover {
+      background: #eedbe0;
+      border-color: var(--line-strong);
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp-bg);
+      color: var(--whatsapp);
+      border-color: #bee0cf;
+    }
+
+    .btn-whatsapp:hover {
+      background: var(--whatsapp);
+      color: #ffffff;
+      border-color: var(--whatsapp);
+      box-shadow: 0 6px 16px rgba(35, 116, 82, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+
+    .btn-danger:hover {
+      background: #f8d6dc;
+    }
+
+    /* =====================================================================
+       EMPLOYEE TABS (HORIZONTAL SNAP PILL CARDS)
+       ===================================================================== */
+    .employee-tabs {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 14px;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-strong) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .employee-tabs::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .employee-tabs::-webkit-scrollbar-thumb {
+      background: var(--line-strong);
+      border-radius: 999px;
+    }
+
+    .employee-tab {
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 172px;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 11px 14px;
+      cursor: pointer;
+      color: inherit;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.18s var(--ease);
+    }
+
+    .employee-tab:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .employee-tab.active {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      box-shadow: 0 0 0 3px var(--brand-ring), var(--shadow-sm);
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #f3dee3, #e6c9d0);
+      color: var(--brand);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 13.5px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .employee-tab.active .avatar {
+      background: linear-gradient(145deg, var(--brand-mid), var(--brand));
+      color: #ffffff;
+    }
+
+    .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+
+    .avatar-lg {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      font-size: 18px;
+      background: linear-gradient(145deg, var(--brand-mid), var(--brand));
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(138, 61, 82, 0.25);
+    }
+
+    .tab-meta {
+      min-width: 0;
+    }
+
+    .tab-meta b {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 135px;
+    }
+
+    .bal-chip {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-tint);
+      color: var(--muted);
+    }
+
+    .bal-chip.due {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .bal-chip.adv {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    /* =====================================================================
+       EMPLOYEE DETAIL PANEL
+       ===================================================================== */
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      margin-top: 2px;
+      min-height: 220px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .employee-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .employee-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .employee-identity h3 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .employee-subline {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .salary-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .employee-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 22px 0 18px;
+    }
+
+    .mini-stat {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+    }
+
+    .mini-stat small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .mini-stat.good {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .mini-stat.good strong {
+      color: var(--green);
+    }
+
+    .mini-stat.bad {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .mini-stat.bad strong {
+      color: var(--red);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-row .btn {
+      flex: 1;
+      min-width: 170px;
+      padding: 12px 18px;
+    }
+
+    .formula-bar {
+      margin-top: 16px;
+      padding: 13px 16px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .formula-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-solid);
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .formula-step b {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .formula-op {
+      font-weight: 700;
+      color: var(--brand-mid);
+    }
+
+    .formula-result {
+      background: var(--brand-soft);
+      border-color: #dec4cb;
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    /* Ledger Table */
+    .ledger-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin: 26px 0 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .ledger-head h4 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .count-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--line);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background: var(--surface-solid);
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid #f4ebed;
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: #fefbfb;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:hover td {
+      background: #fbf2f4;
+    }
+
+    th.num, td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .date-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      padding: 4px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .note-badge {
+      display: inline-block;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .amount-paid {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .row-icon-btn {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      border-radius: 9px;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s var(--ease);
+    }
+
+    .row-icon-btn:hover {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .row-icon-btn.del:hover {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    /* Empty states with botanical floral banner motif */
+    .empty {
+      text-align: center;
+      padding: 42px 20px;
+      color: var(--muted);
+    }
+
+    .empty-hero {
+      border-radius: var(--radius-lg);
+      padding: 44px 20px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(253, 248, 247, 0.94) 100%),
+        var(--floral-card) center / cover no-repeat,
+        linear-gradient(135deg, #f6e9ec, #e8f4ef);
+      border: 1px solid var(--line);
+    }
+
+    .empty-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--line);
+    }
+
+    .empty b {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 17px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .empty p {
+      font-size: 13.5px;
+      line-height: 1.55;
+      max-width: 380px;
+      margin: 0 auto 20px;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       REPORTS & BACKUP UTILITY CARDS
+       ===================================================================== */
+    .reports-head {
+      margin-top: 38px;
+    }
+
+    .utility-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .utility-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      cursor: pointer;
+      color: inherit;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.2s var(--ease);
+      overflow: hidden;
+    }
+
+    .utility-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .utility-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      margin-bottom: 13px;
+    }
+
+    .utility-card b {
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .utility-card small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .import-card input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .footnote {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 22px 2px 0;
+    }
+
+    /* =====================================================================
+       DIALOG MODALS
+       ===================================================================== */
+    .dialog {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      width: min(460px, calc(100% - 28px));
+      box-shadow: var(--shadow-lg);
+      background: var(--surface-solid);
+      color: var(--text);
+      margin: auto;
+    }
+
+    .dialog[open] {
+      animation: dialogIn 0.22s var(--ease);
+    }
+
+    @keyframes dialogIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .dialog::backdrop {
+      background: rgba(46, 22, 30, 0.48);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .dialog h2 {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .dialog form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .dialog label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .dialog input {
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      padding: 12px 13px;
+      font: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: var(--surface-soft);
+      min-width: 0;
+      transition: all 0.16s var(--ease);
+    }
+
+    .dialog input:focus {
+      outline: none;
+      background: var(--surface-solid);
+      border-color: var(--brand-mid);
+      box-shadow: 0 0 0 3px var(--brand-ring);
+    }
+
+    .dialog input:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dialog-actions .btn-danger {
+      margin-right: auto;
+    }
+
+    .help-text {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+
+    .settings-warning {
+      background: var(--brand-soft);
+      border: 1px solid #e4cdd3;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .wide-dialog {
+      width: min(720px, calc(100% - 28px));
+    }
+
+    .balance-positive {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .balance-negative {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       TOAST NOTIFICATION
+       ===================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translate(-50%, 18px) scale(0.96);
+      opacity: 0;
+      background: #2e1f24;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 30px rgba(46, 20, 28, 0.28);
+      transition: all 0.24s var(--ease);
+      pointer-events: none;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .toast-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--green);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       MOBILE BOTTOM NAVIGATION
+       ===================================================================== */
+    .bottom-nav {
+      display: none;
+    }
+
+    /* =====================================================================
+       MOBILE-FIRST RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 650px) {
+      .topbar {
+        height: 64px;
+        padding: 0 16px;
+      }
+
+      .shell {
+        padding: 16px 14px 28px;
+      }
+
+      .month-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 22px 18px;
+        border-radius: 20px;
+      }
+
+      /* Clean 2+1 KPI grid on small phones so amounts never truncate */
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin: 16px 0 24px;
+      }
+
+      .stat.balance {
+        grid-column: 1 / -1;
+      }
+
+      .stat {
+        padding: 14px 14px;
+        border-radius: 16px;
+      }
+
+      .stat-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+      }
+
+      .stat small {
+        font-size: 11px;
+      }
+
+      .stat strong {
+        font-size: 20px;
+        margin-top: 8px;
+      }
+
+      .employee-tab {
+        min-width: 156px;
+        padding: 10px 12px;
+      }
+
+      .panel {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
+      .employee-summary {
+        gap: 7px;
+      }
+
+      .mini-stat {
+        padding: 11px 9px;
+      }
+
+      .mini-stat small {
+        font-size: 9.5px;
+      }
+
+      .mini-stat strong {
+        font-size: 15px;
+      }
+
+      .action-row .btn {
+        min-width: 100%;
+      }
+
+      .utility-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .utility-card {
+        flex-direction: row;
+        align-items: center;
+        gap: 14px;
+        padding: 14px;
+      }
+
+      .utility-icon {
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+
+      .bottom-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: calc(68px + env(safe-area-inset-bottom));
+        background: rgba(255, 250, 250, 0.94);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--line);
+        z-index: 25;
+        justify-content: space-around;
+        padding-bottom: env(safe-area-inset-bottom);
+        box-shadow: 0 -4px 22px rgba(138, 61, 82, 0.08);
+      }
+
+      .bottom-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 10.5px;
+        font-weight: 600;
+        flex: 1;
+        position: relative;
+        transition: color 0.16s var(--ease);
+      }
+
+      .bottom-nav a.active {
+        color: var(--brand);
+      }
+
+      .bottom-nav a.active::before {
+        content: "";
+        position: absolute;
+        top: 6px;
+        width: 48px;
+        height: 30px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        z-index: -1;
+      }
+
+      .toast {
+        bottom: calc(82px + env(safe-area-inset-bottom));
+      }
+
+      .dialog-actions .btn-danger {
+        margin-right: 0;
+        width: 100%;
+        order: 3;
+      }
+    }
+
+    /* =====================================================================
+       PRINT STYLES (Clean Annual Summary Printout)
+       ===================================================================== */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .topbar, .shell, .bottom-nav, .toast, .dialog-actions, .icon-btn[data-close] {
+        display: none !important;
+      }
+      dialog#reportDialog[open] {
+        position: static;
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+      }
+      dialog#reportDialog::backdrop {
+        display: none;
+      }
+      .table-wrap {
+        border: 1px solid #cccccc;
+      }
+      th {
+        background: #f5f5f5 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Glassmorphic Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3h12"/>
+          <path d="M6 8h12"/>
+          <path d="m6 13 8.5 8"/>
+          <path d="M6 13h3"/>
+          <path d="M9 13c6.667 0 6.667-10 0-10"/>
+        </svg>
+      </div>
+      <div>
+        <strong>Salary Manager</strong>
+        <small>Employee payment ledger</small>
+      </div>
+    </div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </header>
+
+  <main class="shell">
+    <!-- Floral Hero Banner & Month Pill Switcher -->
+    <section class="month-head">
+      <div class="hero-copy">
+        <p class="eyebrow">MONTHLY OVERVIEW</p>
+        <h1 id="monthTitle">December 2026</h1>
+      </div>
+      <div class="month-controls-wrap">
+        <button class="today-btn" id="todayMonthBtn" hidden>Today</button>
+        <div class="month-pill" role="group" aria-label="Change month">
+          <button class="pill-nav-btn" id="prevMonth" aria-label="Previous month" title="Previous month">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span class="month-pill-label" id="monthPillLabel">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span id="monthShortLabel">Dec 2026</span>
+          </span>
+          <button class="pill-nav-btn" id="nextMonth" aria-label="Next month" title="Next month">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+      <!-- Delicate botanical corner flourish -->
+      <svg class="hero-flourish" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <path d="M60 112C60 74 36 48 10 34c28 2 46 18 50 42 4-24 22-40 50-42-26 14-50 40-50 78Z" fill="currentColor"/>
+        <circle cx="60" cy="30" r="14" stroke="currentColor" stroke-width="5"/>
+      </svg>
+    </section>
+
+    <!-- Monthly Summary Cards -->
+    <section class="summary-grid" id="summary" aria-label="Monthly summary"></section>
+
+    <!-- Employees Section -->
+    <section class="section-head" id="employeesSection">
+      <div>
+        <p class="eyebrow">YOUR TEAM</p>
+        <h2>Employees</h2>
+      </div>
+      <button class="btn btn-primary btn-sm" id="addEmployeeBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add employee
+      </button>
+    </section>
+
+    <nav id="employeeTabs" class="employee-tabs" aria-label="Employees"></nav>
+    <section id="employeePanel" class="panel"></section>
+
+    <!-- Reports & Backup Section -->
+    <section class="section-head reports-head" id="reportsSection">
+      <div>
+        <p class="eyebrow">BUSINESS RECORDS</p>
+        <h2>Reports &amp; backup</h2>
+      </div>
+    </section>
+
+    <section class="utility-grid">
+      <button class="utility-card" id="yearReportBtn">
+        <span class="utility-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+        </span>
+        <div>
+          <b>Annual summary</b>
+          <small>View employee totals by year</small>
+        </div>
+      </button>
+
+      <button class="utility-card" id="exportBtn">
+        <span class="utility-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </span>
+        <div>
+          <b>Export backup</b>
+          <small>Save all records as JSON</small>
+        </div>
+      </button>
+
+      <label class="utility-card import-card">
+        <span class="utility-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </span>
+        <div>
+          <b>Restore backup</b>
+          <small>Import a previous JSON backup</small>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json">
+      </label>
+    </section>
+
+    <p class="footnote">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>Your records are stored locally on this device. Export a JSON backup regularly before changing or clearing your browser.</span>
+    </p>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <a class="active" href="#top" id="navHome">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Ledger</span>
+    </a>
+    <a href="#employeesSection" id="navEmployees">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Employees</span>
+    </a>
+    <a href="#reportsSection" id="navReports">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+      <span>Reports</span>
+    </a>
+  </nav>
+
+  <!-- Add / Edit Employee Dialog -->
+  <dialog id="employeeDialog" class="dialog">
+    <form id="employeeForm" method="dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">EMPLOYEE DETAILS</p>
+          <h2 id="employeeDialogTitle">Add employee</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close="employeeDialog" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <input type="hidden" id="employeeId">
+      <label>Employee name
+        <input id="employeeName" required maxlength="60" placeholder="e.g. Amit">
+      </label>
+      <label>WhatsApp number
+        <input id="employeePhone" inputmode="tel" placeholder="+91 98765 43210">
+      </label>
+      <label>Employee photo (optional)
+        <input id="employeePhoto" type="file" accept="image/*">
+        <small>Choose a photo from your phone or computer. It is stored locally in this browser.</small>
+      </label>
+      <div id="employeePhotoPreview" class="employee-photo-preview" hidden></div>
+      <button type="button" class="btn btn-secondary btn-sm" id="removeEmployeePhoto" hidden>Remove photo</button>
+      <label>Monthly salary (₹)
+        <input id="employeeSalary" type="number" min="0" step="0.01" required placeholder="10000">
+      </label>
+      <label id="salaryEffectiveWrap" hidden>New salary effective from
+        <input id="salaryEffectiveMonth" type="month">
+        <small>Previous months keep their original salary. This rate applies from the selected month onward.</small>
+      </label>
+      <label id="salaryStartWrap">Salary starts from
+        <input id="employeeStart" type="month" required>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-danger" id="deleteEmployeeBtn" hidden>Delete employee</button>
+        <button type="button" class="btn btn-secondary" data-close="employeeDialog">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save employee</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add / Edit Payment Dialog -->
+  <dialog id="paymentDialog" class="dialog">
+    <form id="paymentForm" method="dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">PAYMENT ENTRY</p>
+          <h2 id="paymentDialogTitle">Add payment</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close="paymentDialog" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <input type="hidden" id="paymentId">
+      <label>Employee
+        <input id="paymentEmployeeName" disabled>
+      </label>
+      <label>Amount (₹)
+        <input id="paymentAmount" type="number" min="0.01" step="0.01" required placeholder="500">
+      </label>
+      <label>Payment date
+        <input id="paymentDate" type="date" required>
+      </label>
+      <label>Note (optional)
+        <input id="paymentNote" maxlength="120" placeholder="Advance / cash payment">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close="paymentDialog">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save payment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Settings Dialog -->
+  <dialog id="settingsDialog" class="dialog">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">PREFERENCES</p>
+        <h2>Settings</h2>
+      </div>
+      <button type="button" class="icon-btn" data-close="settingsDialog" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="help-text">Currency is formatted in Indian Rupees (INR). Dates use the India-friendly day/month/year format.</p>
+    <div class="settings-warning">
+      <b>Important:</b> Data is stored locally in this browser on this device. It does not automatically sync across devices—export a JSON backup regularly to keep your records safe.
+    </div>
+    <div class="dialog-actions" style="margin-top:20px">
+      <button class="btn btn-primary" data-close="settingsDialog">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Annual Report Dialog -->
+  <dialog id="reportDialog" class="dialog wide-dialog">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">YEARLY REPORT</p>
+        <h2 id="reportTitle">Annual summary</h2>
+      </div>
+      <button type="button" class="icon-btn" data-close="reportDialog" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="reportContent"></div>
+    <div class="dialog-actions" style="margin-top:20px">
+      <button class="btn btn-secondary" id="printReport">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print report
+      </button>
+      <button class="btn btn-primary" data-close="reportDialog">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" class="toast">
+    <span class="toast-check" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </span>
+    <span id="toastMsg">Saved</span>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+    const STORE = "salary-manager-data-v1";
+    const $ = id => document.getElementById(id);
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    const monthKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+    const currentMonthKey = monthKey(now);
+    const todayISO = () => `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const fmt = n => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(n) || 0);
+    const monthLabel = key => {
+      const [y, m] = key.split("-").map(Number);
+      return new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    };
+    const monthShortLabel = key => {
+      const [y, m] = key.split("-").map(Number);
+      return new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+    };
+    const escapeHTML = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const initials = name => {
+      const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    };
+    const defaultData = () => ({ version: 1, employees: [], payments: [] });
+    const avatarMarkup = (e, extraClass = "") => e?.photo
+      ? `<span class="avatar ${extraClass}"><img src="${escapeHTML(e.photo)}" alt="${escapeHTML(e.name)} photo"></span>`
+      : `<span class="avatar ${extraClass}">${escapeHTML(initials(e?.name))}</span>`;
+
+    function compressEmployeePhoto(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith("image/")) return reject(new Error("Please choose an image file."));
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read this image."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Could not open this image."));
+          img.onload = () => {
+            const side = 360;
+            const scale = Math.min(1, side / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let data = load();
+    let selectedMonth = currentMonthKey;
+    let selectedEmployee = null;
+    let toastTimer = null;
+
+    function load() {
+      try {
+        return JSON.parse(localStorage.getItem(STORE)) || defaultData();
+      } catch {
+        return defaultData();
+      }
+    }
+
+    function save() {
+      localStorage.setItem(STORE, JSON.stringify(data));
+    }
+
+    function toast(msg) {
+      const el = $("toast");
+      $("toastMsg").textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function employee(id) {
+      return data.employees.find(e => e.id === id);
+    }
+
+    function paymentsFor(id, key) {
+      return data.payments
+        .filter(p => p.employeeId === id && p.date.slice(0, 7) === key)
+        .sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
+    }
+
+    function salaryHistoryFor(e) {
+      // Legacy records have only e.salary. Treat that amount as the rate from startMonth.
+      const history = Array.isArray(e.salaryHistory) && e.salaryHistory.length
+        ? e.salaryHistory.map(r => ({ effectiveMonth: r.effectiveMonth, salary: Number(r.salary) || 0 }))
+        : [{ effectiveMonth: e.startMonth || currentMonthKey, salary: Number(e.salary) || 0 }];
+      return history.filter(r => /^\d{4}-\d{2}$/.test(r.effectiveMonth))
+        .sort((a, b) => a.effectiveMonth.localeCompare(b.effectiveMonth));
+    }
+
+    function salaryFor(e, key) {
+      const history = salaryHistoryFor(e);
+      let amount = 0;
+      for (const revision of history) {
+        if (revision.effectiveMonth <= key) amount = revision.salary;
+        else break;
+      }
+      return amount;
+    }
+
+    function balanceFor(e, key) {
+      const start = e.startMonth || key;
+      if (key < start) return { opening: 0, salary: 0, paid: 0, closing: 0 };
+      const [sy, sm] = start.split("-").map(Number);
+      const [ey, em] = key.split("-").map(Number);
+      let closing = 0, opening = 0, salary = 0, paid = 0;
+      for (let y = sy; y <= ey; y++) {
+        for (let m = (y === sy ? sm : 1); m <= (y === ey ? em : 12); m++) {
+          const k = `${y}-${pad(m)}`;
+          opening = closing;
+          salary = salaryFor(e, k);
+          const monthPaid = paymentsFor(e.id, k).reduce((s, p) => s + Number(p.amount), 0);
+          closing = opening + salary - monthPaid;
+          if (k === key) paid = monthPaid;
+        }
+      }
+      return { opening, salary, paid, closing };
+    }
+
+    function totalForMonth(key) {
+      let salary = 0, paid = 0, balance = 0;
+      data.employees.forEach(e => {
+        if (key >= (e.startMonth || key)) {
+          const b = balanceFor(e, key);
+          salary += b.salary;
+          paid += b.paid;
+          balance += b.closing;
+        }
+      });
+      return { salary, paid, balance };
+    }
+
+    function render() {
+      $("monthTitle").textContent = monthLabel(selectedMonth);
+      $("monthShortLabel").textContent = monthShortLabel(selectedMonth);
+      $("todayMonthBtn").hidden = selectedMonth === currentMonthKey;
+
+      const totals = totalForMonth(selectedMonth);
+      const balNeg = totals.balance < 0;
+      $("summary").innerHTML = `
+        <div class="stat">
+          <div class="stat-top">
+            <small>Salary this month</small>
+            <span class="stat-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+            </span>
+          </div>
+          <strong>${fmt(totals.salary)}</strong>
+        </div>
+        <div class="stat paid">
+          <div class="stat-top">
+            <small>Paid this month</small>
+            <span class="stat-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+          </div>
+          <strong>${fmt(totals.paid)}</strong>
+        </div>
+        <div class="stat balance ${balNeg ? "negative" : ""}">
+          <div class="stat-top">
+            <small>${balNeg ? "Total advance" : "Total outstanding"}</small>
+            <span class="stat-icon" aria-hidden="true">
+              <span class="rupee-symbol" aria-label="Indian rupee">₹</span>
+            </span>
+          </div>
+          <strong>${fmt(totals.balance)}</strong>
+        </div>
+      `;
+
+      if (!selectedEmployee || !employee(selectedEmployee)) {
+        selectedEmployee = data.employees[0]?.id || null;
+      }
+
+      $("employeeTabs").innerHTML = data.employees.length
+        ? data.employees.map(e => {
+            const b = balanceFor(e, selectedMonth);
+            const chipClass = b.closing > 0 ? "due" : b.closing < 0 ? "adv" : "";
+            const chipText = b.closing > 0
+              ? `${fmt(b.closing)} due`
+              : b.closing < 0
+                ? `${fmt(Math.abs(b.closing))} adv`
+                : "Settled";
+            return `
+              <button class="employee-tab ${e.id === selectedEmployee ? "active" : ""}" data-employee="${e.id}">
+                ${avatarMarkup(e)}
+                <span class="tab-meta">
+                  <b>${escapeHTML(e.name)}</b>
+                  <span class="bal-chip ${chipClass}">${chipText}</span>
+                </span>
+              </button>
+            `;
+          }).join("")
+        : "";
+
+      $("employeeTabs").querySelectorAll("[data-employee]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedEmployee = btn.dataset.employee;
+          render();
+        });
+      });
+
+      renderEmployee();
+    }
+
+    function renderEmployee() {
+      const e = employee(selectedEmployee);
+      const panel = $("employeePanel");
+      if (!e) {
+        panel.innerHTML = `
+          <div class="empty empty-hero">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            </div>
+            <b>Start by adding an employee</b>
+            <p>Add your first employee to record salary payments, track advances, and share clean WhatsApp summaries month by month.</p>
+            <button class="btn btn-primary" id="emptyAdd">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Add employee
+            </button>
+          </div>
+        `;
+        $("emptyAdd")?.addEventListener("click", () => openEmployee());
+        return;
+      }
+
+      const b = balanceFor(e, selectedMonth);
+      const tx = paymentsFor(e.id, selectedMonth);
+      const phone = e.phone ? escapeHTML(e.phone) : "No WhatsApp number saved";
+      const closingClass = b.closing > 0 ? "good" : b.closing < 0 ? "bad" : "";
+
+      panel.innerHTML = `
+        <div class="employee-header">
+          <div class="employee-identity">
+            ${avatarMarkup(e, "avatar-lg")}
+            <div>
+              <h3>${escapeHTML(e.name)}</h3>
+              <div class="employee-subline">
+                <span>${phone}</span>
+                <span class="salary-badge">Salary ${fmt(b.salary)}/mo</span>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="editEmployee">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Edit profile
+          </button>
+        </div>
+
+        <div class="employee-summary">
+          <div class="mini-stat">
+            <small>Previous balance</small>
+            <strong>${fmt(b.opening)}</strong>
+          </div>
+          <div class="mini-stat">
+            <small>Paid this month</small>
+            <strong>${fmt(b.paid)}</strong>
+          </div>
+          <div class="mini-stat ${closingClass}">
+            <small>${b.closing < 0 ? "Advance balance" : "Closing balance"}</small>
+            <strong>${fmt(b.closing)}</strong>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-primary" id="addPayment">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add payment
+          </button>
+          <button class="btn btn-whatsapp" id="shareWhatsApp">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            Share on WhatsApp
+          </button>
+        </div>
+
+        <div class="formula-bar" aria-label="Balance calculation">
+          <span class="formula-step">Prev <b>${fmt(b.opening)}</b></span>
+          <span class="formula-op">+</span>
+          <span class="formula-step">Salary <b>${fmt(b.salary)}</b></span>
+          <span class="formula-op">−</span>
+          <span class="formula-step">Paid <b>${fmt(b.paid)}</b></span>
+          <span class="formula-op">=</span>
+          <span class="formula-step formula-result">${fmt(b.closing)} ${b.closing < 0 ? "advance" : "outstanding"}</span>
+        </div>
+
+        <div class="ledger-head">
+          <div>
+            <p class="eyebrow" style="margin-bottom:3px">DATE-WISE PAYMENT DETAILS</p>
+            <h4>${monthLabel(selectedMonth)}</h4>
+          </div>
+          <span class="count-pill">${tx.length} payment${tx.length === 1 ? "" : "s"}</span>
+        </div>
+
+        ${tx.length
+          ? `<div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Details</th>
+                    <th class="num">Money given</th>
+                    <th class="num">Balance after</th>
+                    <th class="num">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${(() => {
+                    let running = b.opening + b.salary;
+                    return tx.map(p => {
+                      running -= Number(p.amount);
+                      const d = new Date(p.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+                      return `
+                        <tr>
+                          <td><span class="date-pill">${d}</span></td>
+                          <td><span class="note-badge">${escapeHTML(p.note || "Payment")}</span></td>
+                          <td class="num amount-paid">${fmt(p.amount)}</td>
+                          <td class="num">${fmt(running)}</td>
+                          <td class="num">
+                            <div class="row-actions">
+                              <button class="row-icon-btn" data-edit-payment="${p.id}" title="Edit payment" aria-label="Edit payment">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                              </button>
+                              <button class="row-icon-btn del" data-delete-payment="${p.id}" title="Delete payment" aria-label="Delete payment">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    }).join("");
+                  })()}
+                </tbody>
+              </table>
+            </div>`
+          : `<div class="empty" style="padding:30px 14px">
+              <div class="empty-icon" style="width:46px;height:46px" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </div>
+              <b>No payments recorded yet</b>
+              <p>The salary and previous balance are already included in the calculation above. Click "Add payment" to log money given on its actual date.</p>
+            </div>`
+        }
+      `;
+
+      $("editEmployee").onclick = () => openEmployee(e);
+      $("addPayment").onclick = () => openPayment();
+      $("shareWhatsApp").onclick = () => share(e, b, tx);
+      panel.querySelectorAll("[data-edit-payment]").forEach(btn => {
+        btn.onclick = () => openPayment(data.payments.find(p => p.id === btn.dataset.editPayment));
+      });
+      panel.querySelectorAll("[data-delete-payment]").forEach(btn => {
+        btn.onclick = () => deletePayment(btn.dataset.deletePayment);
+      });
+    }
+
+    function openEmployee(e = null) {
+      removeEmployeePhotoRequested = false;
+      $("employeeForm").reset();
+      $("employeeId").value = e?.id || "";
+      $("employeeDialogTitle").textContent = e ? "Edit employee" : "Add employee";
+      $("employeeName").value = e?.name || "";
+      $("employeePhone").value = e?.phone || "";
+      $("employeePhoto").value = "";
+      $("employeePhotoPreview").hidden = !e?.photo;
+      $("employeePhotoPreview").innerHTML = e?.photo ? avatarMarkup(e, "avatar-lg") : "";
+      $("removeEmployeePhoto").hidden = !e?.photo;
+      $("employeeSalary").value = e ? salaryFor(e, selectedMonth) : "";
+      $("employeeStart").value = e?.startMonth || selectedMonth;
+      $("salaryEffectiveMonth").value = selectedMonth;
+      $("salaryEffectiveWrap").hidden = !e;
+      $("salaryEffectiveMonth").required = !!e;
+      $("salaryStartWrap").hidden = !!e;
+      $("employeeStart").required = !e;
+      $("deleteEmployeeBtn").hidden = !e;
+      $("employeeDialog").showModal();
+    }
+
+    let removeEmployeePhotoRequested = false;
+    $("employeePhoto").addEventListener("change", async () => {
+      const file = $("employeePhoto").files[0];
+      if (!file) return;
+      try {
+        const photo = await compressEmployeePhoto(file);
+        $("employeePhotoPreview").innerHTML = `<span class="avatar avatar-lg"><img src="${photo}" alt="Selected employee photo"></span>`;
+        $("employeePhotoPreview").hidden = false;
+        $("removeEmployeePhoto").hidden = false;
+        removeEmployeePhotoRequested = false;
+      } catch (err) { alert(err.message); $("employeePhoto").value = ""; }
+    });
+    $("removeEmployeePhoto").addEventListener("click", () => {
+      removeEmployeePhotoRequested = true;
+      $("employeePhoto").value = "";
+      $("employeePhotoPreview").hidden = true;
+      $("employeePhotoPreview").innerHTML = "";
+      $("removeEmployeePhoto").hidden = true;
+    });
+
+    $("deleteEmployeeBtn").addEventListener("click", () => {
+      const id = $("employeeId").value;
+      const e = employee(id);
+      if (!e) return;
+      const count = data.payments.filter(p => p.employeeId === id).length;
+      if (!confirm(`Delete ${e.name}?\n\nThis permanently deletes this employee and all ${count} payment record(s). Their history will be removed from reports.\n\nExport a backup first if you may need these records.`)) return;
+      data.employees = data.employees.filter(x => x.id !== id);
+      data.payments = data.payments.filter(p => p.employeeId !== id);
+      selectedEmployee = data.employees[0]?.id || null;
+      save();
+      $("employeeDialog").close();
+      render();
+      toast("Employee and payment records deleted");
+    });
+
+    $("employeeForm").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const id = $("employeeId").value;
+      const existingEmployee = id ? employee(id) : null;
+      let photo = removeEmployeePhotoRequested ? "" : (existingEmployee?.photo || "");
+      const photoFile = $("employeePhoto").files[0];
+      if (photoFile) {
+        try { photo = await compressEmployeePhoto(photoFile); }
+        catch (err) { alert(err.message); return; }
+      }
+      const enteredSalary = Number($("employeeSalary").value);
+      let obj;
+      if (id) {
+        const i = data.employees.findIndex(x => x.id === id);
+        const existing = data.employees[i];
+        if (!existing) return;
+        const effectiveMonth = $("salaryEffectiveMonth").value;
+        if (!effectiveMonth || effectiveMonth < (existing.startMonth || effectiveMonth)) {
+          alert("Choose a valid effective month on or after the employee's salary start month.");
+          return;
+        }
+        let history = salaryHistoryFor(existing);
+        const previousRate = salaryFor(existing, effectiveMonth);
+        if (enteredSalary !== previousRate) {
+          // A new revision replaces this month and any later planned rates.
+          history = history.filter(r => r.effectiveMonth < effectiveMonth);
+          history.push({ effectiveMonth, salary: enteredSalary });
+        }
+        obj = {
+          ...existing,
+          name: $("employeeName").value.trim(),
+          phone: $("employeePhone").value.trim(),
+          photo,
+          salary: history[history.length - 1]?.salary ?? enteredSalary,
+          salaryHistory: history
+        };
+        data.employees[i] = obj;
+      } else {
+        obj = {
+          id: crypto.randomUUID(),
+          name: $("employeeName").value.trim(),
+          phone: $("employeePhone").value.trim(),
+          photo,
+          salary: enteredSalary,
+          startMonth: $("employeeStart").value,
+          salaryHistory: [{ effectiveMonth: $("employeeStart").value, salary: enteredSalary }]
+        };
+        data.employees.push(obj);
+        selectedEmployee = obj.id;
+      }
+      save();
+      removeEmployeePhotoRequested = false;
+      $("employeeDialog").close();
+      render();
+      toast("Employee saved");
+    });
+
+    function openPayment(p = null) {
+      const e = employee(selectedEmployee);
+      if (!e) return;
+      $("paymentForm").reset();
+      $("paymentId").value = p?.id || "";
+      $("paymentDialogTitle").textContent = p ? "Edit payment" : "Add payment";
+      $("paymentEmployeeName").value = e.name;
+      $("paymentAmount").value = p?.amount ?? "";
+      $("paymentDate").value = p?.date || (selectedMonth === todayISO().slice(0, 7) ? todayISO() : selectedMonth + "-01");
+      $("paymentNote").value = p?.note || "";
+      $("paymentDialog").showModal();
+    }
+
+    $("paymentForm").addEventListener("submit", ev => {
+      ev.preventDefault();
+      const id = $("paymentId").value;
+      const p = {
+        id: id || crypto.randomUUID(),
+        employeeId: selectedEmployee,
+        amount: Number($("paymentAmount").value),
+        date: $("paymentDate").value,
+        note: $("paymentNote").value.trim(),
+        createdAt: Date.now()
+      };
+      if (id) {
+        const i = data.payments.findIndex(x => x.id === id);
+        p.createdAt = data.payments[i].createdAt;
+        data.payments[i] = p;
+      } else {
+        data.payments.push(p);
+      }
+      save();
+      $("paymentDialog").close();
+      render();
+      toast("Payment saved");
+    });
+
+    function deletePayment(id) {
+      if (!confirm("Delete this payment entry? This will recalculate the outstanding balance.")) return;
+      data.payments = data.payments.filter(p => p.id !== id);
+      save();
+      render();
+      toast("Payment deleted");
+    }
+
+    function share(e, b, tx) {
+      if (!e.phone) {
+        alert("Add this employee's WhatsApp number in Edit profile first.");
+        return;
+      }
+      const number = e.phone.replace(/\D/g, "");
+      if (number.length < 10) {
+        alert("Please check the employee's WhatsApp number, including country code.");
+        return;
+      }
+      const money = n => "₹" + Math.abs(Number(n) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const previousLine = b.opening < 0
+        ? `पिछले महीने का एडवांस: ${money(b.opening)}`
+        : `पिछले महीने की बाकी सैलरी: ${money(b.opening)}`;
+      const lines = tx.length
+        ? tx.map(p => `• ${new Date(p.date + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short" })} - ${money(p.amount)}${p.note ? " (" + p.note + ")" : ""}`).join("\n")
+        : "इस महीने कोई पैसा नहीं दिया गया।";
+      const closingLine = b.closing > 0
+        ? `आपको अभी ${money(b.closing)} देने बाकी हैं।`
+        : b.closing < 0
+          ? `आपके पास ${money(b.closing)} एडवांस है।`
+          : "आपका हिसाब पूरा हो गया है। कोई पैसा बाकी नहीं है।";
+      const message = `वेतन का हिसाब – ${monthLabel(selectedMonth)}\n\nकर्मचारी का नाम: ${e.name}\n\n${previousLine}\nइस महीने की सैलरी: ${money(b.salary)}\n\nइस महीने दिए गए पैसे:\n${lines}\n\nइस महीने दिए गए कुल पैसे: ${money(b.paid)}\n\n----------------------\n${closingLine}\n\nकृपया अपना हिसाब देख लें। कोई गलती हो तो हमें बताएं।`;
+      window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+    }
+
+    function moveMonth(n) {
+      const [y, m] = selectedMonth.split("-").map(Number);
+      selectedMonth = monthKey(new Date(y, m - 1 + n, 1));
+      render();
+    }
+
+    $("prevMonth").onclick = () => moveMonth(-1);
+    $("nextMonth").onclick = () => moveMonth(1);
+    $("todayMonthBtn").onclick = () => {
+      selectedMonth = currentMonthKey;
+      render();
+    };
+    $("addEmployeeBtn").onclick = () => openEmployee();
+    $("settingsBtn").onclick = () => $("settingsDialog").showModal();
+
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => $(btn.dataset.close).close());
+    });
+
+    // Close dialog when clicking outside on the backdrop
+    document.querySelectorAll("dialog").forEach(dialog => {
+      dialog.addEventListener("click", ev => {
+        if (ev.target === dialog) dialog.close();
+      });
+    });
+
+    $("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `salary-manager-backup-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Backup exported");
+    };
+
+    $("importFile").onchange = async ev => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed.employees) || !Array.isArray(parsed.payments)) {
+          throw Error("Invalid backup");
+        }
+        if (!confirm("Restore this backup? Current records on this device will be replaced.")) return;
+        data = { version: 1, employees: parsed.employees, payments: parsed.payments };
+        save();
+        selectedEmployee = data.employees[0]?.id || null;
+        render();
+        toast("Backup restored");
+      } catch {
+        alert("This file does not look like a valid Salary Manager backup.");
+      } finally {
+        ev.target.value = "";
+      }
+    };
+
+    $("yearReportBtn").onclick = () => {
+      const year = selectedMonth.slice(0, 4);
+      $("reportTitle").textContent = `Annual summary – ${year}`;
+      const rows = data.employees.map(e => {
+        let paid = 0, salary = 0;
+        for (let m = 1; m <= 12; m++) {
+          const k = `${year}-${pad(m)}`;
+          if (k >= (e.startMonth || k)) {
+            salary += salaryFor(e, k);
+            paid += paymentsFor(e.id, k).reduce((s, p) => s + Number(p.amount), 0);
+          }
+        }
+        const closing = balanceFor(e, `${year}-12`).closing;
+        return { name: e.name, salary, paid, closing };
+      });
+
+      $("reportContent").innerHTML = rows.length
+        ? `<div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th class="num">Salary added</th>
+                  <th class="num">Paid</th>
+                  <th class="num">Year-end balance</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr>
+                    <td><b>${escapeHTML(r.name)}</b></td>
+                    <td class="num">${fmt(r.salary)}</td>
+                    <td class="num">${fmt(r.paid)}</td>
+                    <td class="num ${r.closing > 0 ? "balance-positive" : r.closing < 0 ? "balance-negative" : ""}">${fmt(r.closing)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>`
+        : `<div class="empty"><b>No employee records yet</b><p>Add employees to generate the annual summary report.</p></div>`;
+      $("reportDialog").showModal();
+    };
+
+    $("printReport").onclick = () => window.print();
+
+    // Mobile bottom nav active state + smooth scroll
+    const navLinks = [$("navHome"), $("navEmployees"), $("navReports")];
+    const setActiveNav = el => {
+      navLinks.forEach(a => a.classList.remove("active"));
+      el.classList.add("active");
+    };
+    $("navHome").onclick = ev => {
+      ev.preventDefault();
+      setActiveNav($("navHome"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    $("navEmployees").onclick = ev => {
+      ev.preventDefault();
+      setActiveNav($("navEmployees"));
+      $("employeesSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    $("navReports").onclick = ev => {
+      ev.preventDefault();
+      setActiveNav($("navReports"));
+      $("yearReportBtn").click();
+    };
+
+    render();
+  })();
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error));
+    }
+  </script>
+</body>
+</html>
