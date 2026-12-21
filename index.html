@@ -1951,11 +1951,39 @@
       const message = String(error?.message || "");
       return message.includes("SALARY_DATA_CONFLICT") || message.includes("REVISION_CONFLICT") || error?.code === "40001";
     }
-    async function pushSupabaseData() {
-      if (!cloudClient || !cloudUser || applyingCloud || !navigator.onLine) return;
-      if (cloudBusy) { scheduleSupabaseSync(); return; }
+    async function pushSupabaseData(manual = false) {
+      if (!cloudClient) {
+        const message = "Cloud service is not configured on this device.";
+        setCloudStatus(message, false);
+        if (manual) toast(message);
+        return false;
+      }
+      if (!cloudUser) {
+        const message = "Please connect the owner cloud account in Settings first.";
+        setCloudStatus(message, false);
+        if (manual) toast(message);
+        return false;
+      }
+      if (!navigator.onLine) {
+        const message = "No internet connection. Your records remain saved on this device.";
+        setCloudStatus(message, true);
+        if (manual) toast(message);
+        return false;
+      }
+      if (applyingCloud) {
+        const message = "Cloud records are being applied. Please try Sync now again in a moment.";
+        setCloudStatus(message, true);
+        if (manual) toast(message);
+        return false;
+      }
+      if (cloudBusy) {
+        if (!manual) scheduleSupabaseSync();
+        else toast("A sync is already running. Please wait.");
+        return false;
+      }
       cloudBusy = true;
       $("cloudSyncBtn").disabled = true;
+      if (manual) setCloudStatus("Checking cloud for the latest records…", true);
       try {
         for (let attempt = 0; attempt < 4; attempt++) {
           const row = await fetchCloudRow();
@@ -1972,13 +2000,18 @@
           const saved = Array.isArray(result.data) ? result.data[0] : result.data;
           cloudRevision = Number(saved?.saved_revision ?? saved) || expectedRevision + 1;
           if (!samePayload(data, merged)) persistSalaryPayload(merged);
-          setCloudStatus("All device records merged and synced at " + new Date().toLocaleTimeString("en-IN", {hour:"2-digit",minute:"2-digit"}), true);
-          return;
+          const message = "All device records merged and synced at " + new Date().toLocaleTimeString("en-IN", {hour:"2-digit",minute:"2-digit"});
+          setCloudStatus(message, true);
+          if (manual) toast("Sync complete. Latest cloud and device records are merged.");
+          return true;
         }
         throw new Error("Cloud data kept changing during sync. Please retry.");
       } catch (err) {
         console.error("Supabase sync failed:", err);
-        setCloudStatus("Saved on this device. Cloud sync will retry when online.", true);
+        const detail = String(err?.message || err || "Unknown cloud sync error");
+        setCloudStatus(manual ? "Sync failed: " + detail : "Saved on this device. Cloud sync will retry when online.", true);
+        if (manual) toast("Sync failed: " + detail.slice(0, 110));
+        return false;
       } finally {
         cloudBusy = false;
         $("cloudSyncBtn").disabled = !cloudUser;
@@ -2545,7 +2578,7 @@
     });
 
     $("cloudConnectBtn").onclick = () => $("settingsDialog").showModal();
-    $("cloudSyncBtn").onclick = () => pushSupabaseData();
+    $("cloudSyncBtn").onclick = () => pushSupabaseData(true);
     $("supabaseSignIn").onclick = () => ownerAuthentication(false).catch(err => alert(err.message));
     $("supabaseSignUp").onclick = () => ownerAuthentication(true).catch(err => alert(err.message));
     $("supabaseResend").onclick = () => resendOwnerConfirmation().catch(err => alert(err.message));
