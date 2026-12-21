@@ -56,7 +56,7 @@ begin
   end if;
 
   insert into public.salary_manager_data(owner_id, payload, revision, updated_at)
-  values (v_owner, p_payload, 1, now())
+  values (v_owner, p_payload, 0, now())
   on conflict (owner_id) do nothing;
 
   select revision into v_revision
