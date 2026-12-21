@@ -1898,38 +1898,96 @@
       return r.data;
     }
     function validCloudPayload(p) { return p && Array.isArray(p.employees) && Array.isArray(p.payments); }
+    // Merge by immutable IDs so a stale device cannot replace a newer cloud snapshot.
+    // This is additive for legacy records: data present on either side is retained.
+    function mergeSalaryPayload(localPayload, cloudPayload) {
+      const local = validCloudPayload(localPayload) ? localPayload : defaultData();
+      const cloud = validCloudPayload(cloudPayload) ? cloudPayload : defaultData();
+      const employees = new Map(cloud.employees.map(e => [String(e.id), { ...e }]));
+      for (const e of local.employees) {
+        const id = String(e.id), previous = employees.get(id);
+        if (!previous) { employees.set(id, { ...e }); continue; }
+        const localWins = Number(e.updatedAt || 0) > Number(previous.updatedAt || 0);
+        const winner = localWins ? e : previous;
+        const loser = localWins ? previous : e;
+        const history = new Map();
+        for (const item of [...(loser.salaryHistory || []), ...(winner.salaryHistory || [])]) {
+          if (item && item.effectiveMonth) history.set(item.effectiveMonth, item);
+        }
+        employees.set(id, {
+          ...loser, ...winner,
+          salaryHistory: [...history.values()].sort((a,b) => String(a.effectiveMonth).localeCompare(String(b.effectiveMonth)))
+        });
+      }
+      const payments = new Map(cloud.payments.map(p => [String(p.id), { ...p }]));
+      for (const p of local.payments) {
+        const id = String(p.id), previous = payments.get(id);
+        if (!previous) { payments.set(id, { ...p }); continue; }
+        const localWins = Number(p.updatedAt || p.createdAt || 0) > Number(previous.updatedAt || previous.createdAt || 0);
+        payments.set(id, localWins ? { ...previous, ...p } : { ...p, ...previous });
+      }
+      return {
+        version: Math.max(Number(local.version) || 1, Number(cloud.version) || 1),
+        employees: [...employees.values()],
+        payments: [...payments.values()]
+      };
+    }
+    function samePayload(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+    function persistSalaryPayload(payload) {
+      data = payload;
+      localStorage.setItem(STORE, JSON.stringify(data));
+      if (!selectedEmployee || !data.employees.some(e => e.id === selectedEmployee)) selectedEmployee = data.employees[0]?.id || null;
+      render();
+    }
+    function isRevisionConflict(error) {
+      const message = String(error?.message || "");
+      return message.includes("SALARY_DATA_CONFLICT") || message.includes("REVISION_CONFLICT") || error?.code === "40001";
+    }
     async function pushSupabaseData() {
       if (!cloudClient || !cloudUser || applyingCloud || !navigator.onLine) return;
       if (cloudBusy) { scheduleSupabaseSync(); return; }
       cloudBusy = true;
+      $("cloudSyncBtn").disabled = true;
       try {
-        const snapshot = JSON.parse(JSON.stringify(data));
-        const r = await cloudClient.rpc("save_salary_manager_data", { p_payload: snapshot, p_expected_revision: cloudRevision });
-        if (r.error) {
-          if ((r.error.message || "").includes("SALARY_DATA_CONFLICT") || (r.error.message || "").includes("REVISION_CONFLICT")) {
-            setCloudStatus("Sync paused: cloud data changed on another device. Reload before editing further.", true);
-            alert("A newer cloud copy exists. Your local copy has NOT overwritten it. Export a JSON backup, then reload this app to get the latest cloud records.");
-            return;
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const row = await fetchCloudRow();
+          if (row && !validCloudPayload(row.payload)) throw new Error("Cloud data format is invalid. Local records were not changed.");
+          const merged = mergeSalaryPayload(data, row?.payload || defaultData());
+          const expectedRevision = Number(row?.revision) || 0;
+          const result = await cloudClient.rpc("save_salary_manager_data", {
+            p_payload: merged, p_expected_revision: expectedRevision
+          });
+          if (result.error) {
+            if (isRevisionConflict(result.error) && attempt < 3) continue;
+            throw result.error;
           }
-          throw r.error;
+          const saved = Array.isArray(result.data) ? result.data[0] : result.data;
+          cloudRevision = Number(saved?.saved_revision ?? saved) || expectedRevision + 1;
+          if (!samePayload(data, merged)) persistSalaryPayload(merged);
+          setCloudStatus("All device records merged and synced at " + new Date().toLocaleTimeString("en-IN", {hour:"2-digit",minute:"2-digit"}), true);
+          return;
         }
-        cloudRevision = Number(Array.isArray(r.data) ? r.data[0]?.saved_revision : r.data?.saved_revision ?? r.data);
-        setCloudStatus("Cloud sync complete at " + new Date().toLocaleTimeString("en-IN", {hour:"2-digit",minute:"2-digit"}), true);
+        throw new Error("Cloud data kept changing during sync. Please retry.");
       } catch (err) {
         console.error("Supabase sync failed:", err);
         setCloudStatus("Saved on this device. Cloud sync will retry when online.", true);
-      } finally { cloudBusy = false; }
+      } finally {
+        cloudBusy = false;
+        $("cloudSyncBtn").disabled = !cloudUser;
+      }
     }
     async function restoreCloudRow(row) {
       if (!validCloudPayload(row.payload)) throw new Error("Cloud data format is invalid. Local data was not changed.");
-      applyingCloud = true;
-      try {
-        data = { version: 1, employees: row.payload.employees, payments: row.payload.payments };
-        cloudRevision = Number(row.revision) || 0;
-        localStorage.setItem(STORE, JSON.stringify(data));
-        selectedEmployee = data.employees[0]?.id || null;
-        render();
-      } finally { applyingCloud = false; }
+      const merged = mergeSalaryPayload(data, row.payload);
+      cloudRevision = Number(row.revision) || 0;
+      if (!samePayload(merged, row.payload)) {
+        persistSalaryPayload(merged);
+        await pushSupabaseData();
+      } else {
+        applyingCloud = true;
+        try { persistSalaryPayload(merged); }
+        finally { applyingCloud = false; }
+      }
     }
     async function pollCloudForUpdates() {
       if (!cloudUser || !navigator.onLine || cloudPollBusy || cloudBusy || cloudTimer) return;
@@ -1938,7 +1996,7 @@
         const row = await fetchCloudRow();
         if (row && Number(row.revision) > cloudRevision) {
           await restoreCloudRow(row);
-          setCloudStatus("Latest records loaded from your other device.", true);
+          setCloudStatus("Latest records merged from your other device.", true);
         }
       } catch (err) { console.warn("Cloud refresh:", err); }
       finally { cloudPollBusy = false; }
@@ -1946,22 +2004,26 @@
     async function finishOwnerSignIn(user) {
       cloudUser = user;
       $("supabaseSignOut").hidden = false;
-      $("supabaseStatus").textContent = "Signed in. Checking cloud records…";
+      $("supabaseStatus").textContent = "Signed in. Safely merging device and cloud records…";
       const row = await fetchCloudRow();
+      if (row && !validCloudPayload(row.payload)) throw new Error("Cloud record is invalid. Local data remains untouched.");
       if (row) {
-        if (!validCloudPayload(row.payload)) throw new Error("Cloud record is invalid. Local data remains untouched.");
-        const hasLocal = data.employees.length > 0 || data.payments.length > 0;
-        if (hasLocal) {
-          const restore = confirm("Cloud records exist.\n\nOK: replace this device copy with the cloud copy.\nCancel: keep this device copy and upload it to cloud.\n\nIf unsure, cancel and export a JSON backup first.");
-          if (restore) await restoreCloudRow(row);
-          else { cloudRevision = Number(row.revision) || 0; await pushSupabaseData(); }
-        } else await restoreCloudRow(row);
+        cloudRevision = Number(row.revision) || 0;
+        const merged = mergeSalaryPayload(data, row.payload);
+        if (!samePayload(merged, row.payload)) {
+          persistSalaryPayload(merged);
+          await pushSupabaseData();
+        } else {
+          applyingCloud = true;
+          try { persistSalaryPayload(merged); }
+          finally { applyingCloud = false; }
+        }
       } else {
         cloudRevision = 0;
         await pushSupabaseData();
       }
       $("supabaseStatus").textContent = "Connected as " + user.email;
-      setCloudStatus("Owner account connected. Changes sync across devices.", true);
+      setCloudStatus("Owner account connected. Device records are merged and syncing.", true);
     }
     async function initializeSupabase() {
       if (!cloudClient) { $("supabaseStatus").textContent = "Cloud library/configuration missing."; return; }
