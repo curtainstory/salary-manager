@@ -1529,8 +1529,8 @@
       <button class="utility-card" id="cloudConnectBtn" type="button">
         <span class="utility-icon" aria-hidden="true">☁</span>
         <div>
-          <b id="cloudButtonTitle">Connect Google Drive</b>
-          <small id="cloudButtonSubtitle">Automatic backup & sync across devices</small>
+          <b id="cloudButtonTitle">Owner cloud account</b>
+          <small id="cloudButtonSubtitle">Sign in to sync across devices</small>
         </div>
       </button>
 
@@ -1538,7 +1538,7 @@
         <span class="utility-icon" aria-hidden="true">↻</span>
         <div>
           <b>Sync now</b>
-          <small id="cloudSyncSubtitle">Connect Google Drive first</small>
+          <small id="cloudSyncSubtitle">Sign in to sync your devices</small>
         </div>
       </button>
 
@@ -1667,6 +1667,11 @@
       </button>
     </div>
     <p class="help-text">Currency is formatted in Indian Rupees (INR). Dates use the India-friendly day/month/year format.</p>
+<div class="settings-warning" style="margin-bottom:14px"><b>Owner cloud account</b><p id="supabaseStatus">Checking cloud configuration…</p>
+<label>Email address <input id="supabaseEmail" type="email" autocomplete="username" placeholder="Owner email"></label>
+<label>Password <input id="supabasePassword" type="password" autocomplete="current-password" placeholder="Password (minimum 8 characters)"></label>
+<div class="dialog-actions"><button class="btn btn-primary" type="button" id="supabaseSignIn">Sign in</button><button class="btn btn-secondary" type="button" id="supabaseSignUp">Create account</button><button class="btn btn-danger" type="button" id="supabaseSignOut" hidden>Sign out</button></div>
+<small>Use the same owner account on all devices. Records save locally first and sync when online. Keep exporting JSON backups.</small></div>
     <div class="settings-warning">
       <b>Storage:</b> Salary Manager saves changes on this device first. When Google Drive is connected, it also backs up changes to your private Google Drive app-data area. Keep JSON exports as an additional safety copy.
     </div>
@@ -1704,6 +1709,8 @@
     <span id="toastMsg">Saved</span>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./cloud-config.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
   (() => {
@@ -1740,6 +1747,12 @@
     };
     const defaultData = () => ({ version: 1, employees: [], payments: [] });
 
+    const cloudConfig = window.SALARY_MANAGER_CLOUD_CONFIG || {};
+    const cloudClient = window.supabase && cloudConfig.supabaseUrl && cloudConfig.supabaseAnonKey
+      ? window.supabase.createClient(cloudConfig.supabaseUrl, cloudConfig.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } })
+      : null;
+    let cloudUser = null, cloudRevision = 0, cloudTimer = null, cloudBusy = false, applyingCloud = false, cloudPollBusy = false;
+
     let data = load();
     let selectedMonth = currentMonthKey;
     let selectedEmployee = null;
@@ -1755,17 +1768,17 @@
 
     function save() {
       localStorage.setItem(STORE, JSON.stringify(data));
-      if (googleToken) scheduleCloudSync();
+      if (cloudUser && !applyingCloud) scheduleSupabaseSync();
     }
 
     function setCloudStatus(message, connected = !!googleToken) {
       const status = $("storageStatus");
       const subtitle = $("cloudSyncSubtitle");
       if (status) status.textContent = message;
-      if (subtitle) subtitle.textContent = connected ? "Back up the latest records to Google Drive" : "Connect Google Drive first";
-      $("cloudButtonTitle").textContent = connected ? "Google Drive connected" : "Connect Google Drive";
-      $("cloudButtonSubtitle").textContent = connected ? "Automatic backup is enabled" : "Automatic backup & sync across devices";
-      $("cloudSyncBtn").disabled = !connected || cloudSyncBusy;
+      if (subtitle) subtitle.textContent = connected ? "Sync Salary Manager across your devices" : "Sign in to sync your devices";
+      $("cloudButtonTitle").textContent = connected ? "Owner cloud connected" : "Connect owner cloud account";
+      $("cloudButtonSubtitle").textContent = connected ? "Cross-device sync enabled" : "Sign in from Settings";
+      $("cloudSyncBtn").disabled = !connected || cloudBusy;
     }
 
     function scheduleCloudSync() {
@@ -1873,6 +1886,106 @@
         }
       });
       tokenClient.requestAccessToken({ prompt: "consent" });
+    }
+
+    function scheduleSupabaseSync() {
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(pushSupabaseData, 1000);
+    }
+    async function fetchCloudRow() {
+      const r = await cloudClient.from("salary_manager_data").select("payload,revision").eq("owner_id", cloudUser.id).maybeSingle();
+      if (r.error) throw r.error;
+      return r.data;
+    }
+    function validCloudPayload(p) { return p && Array.isArray(p.employees) && Array.isArray(p.payments); }
+    async function pushSupabaseData() {
+      if (!cloudClient || !cloudUser || applyingCloud || cloudBusy || !navigator.onLine) return;
+      cloudBusy = true;
+      try {
+        const snapshot = JSON.parse(JSON.stringify(data));
+        const r = await cloudClient.rpc("save_salary_manager_data", { p_payload: snapshot, p_expected_revision: cloudRevision });
+        if (r.error) {
+          if ((r.error.message || "").includes("REVISION_CONFLICT")) {
+            setCloudStatus("Sync paused: cloud data changed on another device. Reload before editing further.", true);
+            alert("A newer cloud copy exists. Your local copy has NOT overwritten it. Export a JSON backup, then reload this app to get the latest cloud records.");
+            return;
+          }
+          throw r.error;
+        }
+        cloudRevision = Number(r.data);
+        setCloudStatus("Cloud sync complete at " + new Date().toLocaleTimeString("en-IN", {hour:"2-digit",minute:"2-digit"}), true);
+      } catch (err) {
+        console.error("Supabase sync failed:", err);
+        setCloudStatus("Saved on this device. Cloud sync will retry when online.", true);
+      } finally { cloudBusy = false; }
+    }
+    async function restoreCloudRow(row) {
+      if (!validCloudPayload(row.payload)) throw new Error("Cloud data format is invalid. Local data was not changed.");
+      applyingCloud = true;
+      try {
+        data = { version: 1, employees: row.payload.employees, payments: row.payload.payments };
+        cloudRevision = Number(row.revision) || 0;
+        localStorage.setItem(STORE, JSON.stringify(data));
+        selectedEmployee = data.employees[0]?.id || null;
+        render();
+      } finally { applyingCloud = false; }
+    }
+    async function pollCloudForUpdates() {
+      if (!cloudUser || !navigator.onLine || cloudPollBusy || cloudBusy) return;
+      cloudPollBusy = true;
+      try {
+        const row = await fetchCloudRow();
+        if (row && Number(row.revision) > cloudRevision) {
+          await restoreCloudRow(row);
+          setCloudStatus("Latest records loaded from your other device.", true);
+        }
+      } catch (err) { console.warn("Cloud refresh:", err); }
+      finally { cloudPollBusy = false; }
+    }
+    async function finishOwnerSignIn(user) {
+      cloudUser = user;
+      $("supabaseSignOut").hidden = false;
+      $("supabaseStatus").textContent = "Signed in. Checking cloud records…";
+      const row = await fetchCloudRow();
+      if (row) {
+        if (!validCloudPayload(row.payload)) throw new Error("Cloud record is invalid. Local data remains untouched.");
+        const hasLocal = data.employees.length > 0 || data.payments.length > 0;
+        if (hasLocal) {
+          const restore = confirm("Cloud records exist.\n\nOK: replace this device copy with the cloud copy.\nCancel: keep this device copy and upload it to cloud.\n\nIf unsure, cancel and export a JSON backup first.");
+          if (restore) await restoreCloudRow(row);
+          else { cloudRevision = Number(row.revision) || 0; await pushSupabaseData(); }
+        } else await restoreCloudRow(row);
+      } else {
+        cloudRevision = 0;
+        await pushSupabaseData();
+      }
+      $("supabaseStatus").textContent = "Connected as " + user.email;
+      setCloudStatus("Owner account connected. Changes sync across devices.", true);
+    }
+    async function initializeSupabase() {
+      if (!cloudClient) { $("supabaseStatus").textContent = "Cloud library/configuration missing."; return; }
+      const r = await cloudClient.auth.getSession();
+      if (r.error) throw r.error;
+      if (r.data.session?.user) await finishOwnerSignIn(r.data.session.user);
+      else { $("supabaseStatus").textContent = "Not signed in. Existing local records are safe."; setCloudStatus("Saved locally. Sign in to sync devices.", false); }
+      cloudClient.auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_OUT") {
+          cloudUser = null; cloudRevision = 0; $("supabaseSignOut").hidden = true;
+          $("supabaseStatus").textContent = "Signed out. Local records remain available.";
+          setCloudStatus("Saved locally. Sign in to sync devices.", false);
+        }
+      });
+    }
+    async function ownerAuthentication(createAccount) {
+      if (!cloudClient) throw new Error("Cloud service is not configured.");
+      const email = $("supabaseEmail").value.trim(), password = $("supabasePassword").value;
+      if (!email || password.length < 8) throw new Error("Enter the owner email and a password of at least 8 characters.");
+      const r = createAccount
+        ? await cloudClient.auth.signUp({ email, password })
+        : await cloudClient.auth.signInWithPassword({ email, password });
+      if (r.error) throw r.error;
+      if (createAccount && !r.data.session) { $("supabaseStatus").textContent = "Account created. Confirm your email, then sign in."; return; }
+      if (r.data.user) await finishOwnerSignIn(r.data.user);
     }
 
     function toast(msg) {
@@ -2342,12 +2455,11 @@
       });
     });
 
-    $("cloudConnectBtn").onclick = () => connectGoogleDrive();
-    $("cloudSyncBtn").onclick = () => uploadCloudBackup().catch(err => {
-      console.error(err);
-      setCloudStatus("Sync failed. Your local records are safe; try again.");
-      alert(`Google Drive sync failed: ${err.message}`);
-    });
+    $("cloudConnectBtn").onclick = () => $("settingsDialog").showModal();
+    $("cloudSyncBtn").onclick = () => pushSupabaseData();
+    $("supabaseSignIn").onclick = () => ownerAuthentication(false).catch(err => alert(err.message));
+    $("supabaseSignUp").onclick = () => ownerAuthentication(true).catch(err => alert(err.message));
+    $("supabaseSignOut").onclick = async () => { if (cloudClient) await cloudClient.auth.signOut(); };
 
     $("exportBtn").onclick = () => {
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -2449,6 +2561,11 @@
     };
 
     render();
+    initializeSupabase().catch(err => { console.error("Supabase init:", err); $("supabaseStatus").textContent = "Cloud connection error: " + err.message; });
+    window.addEventListener("online", () => { if (cloudUser) scheduleSupabaseSync(); });
+    window.addEventListener("focus", pollCloudForUpdates);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) pollCloudForUpdates(); });
+    setInterval(pollCloudForUpdates, 30000);
   })();
   </script>
 
