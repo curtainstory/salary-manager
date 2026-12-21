@@ -1,5 +1,5 @@
-const CACHE = "salary-manager-pwa-v1";
-const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE = "salary-manager-pwa-v2";
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./cloud-config.js"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
 });
