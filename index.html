@@ -1985,16 +1985,34 @@
       $("cloudSyncBtn").disabled = true;
       if (manual) setCloudStatus("Checking cloud for the latest records…", true);
       try {
-        for (let attempt = 0; attempt < 4; attempt++) {
+        for (let attempt = 0; attempt < 6; attempt++) {
+          // Always read the latest server revision before attempting a write.
           const row = await fetchCloudRow();
           if (row && !validCloudPayload(row.payload)) throw new Error("Cloud data format is invalid. Local records were not changed.");
-          const merged = mergeSalaryPayload(data, row?.payload || defaultData());
+          const cloudPayload = row?.payload || defaultData();
           const expectedRevision = Number(row?.revision) || 0;
+          cloudRevision = expectedRevision;
+          const merged = mergeSalaryPayload(data, cloudPayload);
+
+          // A read-only sync is enough when both sides already contain the same data.
+          // Avoid incrementing the database revision for an unchanged payload.
+          if (samePayload(merged, cloudPayload)) {
+            if (!samePayload(data, merged)) persistSalaryPayload(merged);
+            const message = "Already up to date. Checked at " + new Date().toLocaleTimeString("en-IN", {hour:"2-digit",minute:"2-digit"});
+            setCloudStatus(message, true);
+            if (manual) toast("Sync complete. Your devices are already up to date.");
+            return true;
+          }
+
           const result = await cloudClient.rpc("save_salary_manager_data", {
             p_payload: merged, p_expected_revision: expectedRevision
           });
           if (result.error) {
-            if (isRevisionConflict(result.error) && attempt < 3) continue;
+            if (isRevisionConflict(result.error) && attempt < 5) {
+              // Let concurrent device writes finish, then re-fetch and merge again.
+              await new Promise(resolve => setTimeout(resolve, 300 * (attempt + 1)));
+              continue;
+            }
             throw result.error;
           }
           const saved = Array.isArray(result.data) ? result.data[0] : result.data;
