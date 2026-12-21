@@ -1745,7 +1745,7 @@
       if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
       return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     };
-    const defaultData = () => ({ version: 1, employees: [], payments: [] });
+    const defaultData = () => ({ version: 1, employees: [], payments: [], deletedEmployees: [], deletedPayments: [] });
 
     const cloudConfig = window.SALARY_MANAGER_CLOUD_CONFIG || {};
     const cloudClient = window.supabase && cloudConfig.supabaseUrl && cloudConfig.supabaseAnonKey
@@ -1926,10 +1926,18 @@
         const localWins = Number(p.updatedAt || p.createdAt || 0) > Number(previous.updatedAt || previous.createdAt || 0);
         payments.set(id, localWins ? { ...previous, ...p } : { ...p, ...previous });
       }
+      // Tombstones make intentional deletions sync across devices instead of
+      // allowing an older copy to resurrect a deleted employee/payment.
+      const deletedEmployees = new Set([...(cloud.deletedEmployees || []), ...(local.deletedEmployees || [])].map(String));
+      const deletedPayments = new Set([...(cloud.deletedPayments || []), ...(local.deletedPayments || [])].map(String));
+      for (const id of deletedEmployees) employees.delete(id);
+      for (const id of deletedPayments) payments.delete(id);
       return {
         version: Math.max(Number(local.version) || 1, Number(cloud.version) || 1),
         employees: [...employees.values()],
-        payments: [...payments.values()]
+        payments: [...payments.values()],
+        deletedEmployees: [...deletedEmployees],
+        deletedPayments: [...deletedPayments]
       };
     }
     function samePayload(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
@@ -2376,6 +2384,9 @@
       if (!e) return;
       const count = data.payments.filter(p => p.employeeId === id).length;
       if (!confirm(`Delete ${e.name}?\n\nThis permanently deletes this employee and all ${count} payment record(s). Their history will be removed from reports.\n\nExport a backup first if you may need these records.`)) return;
+      data.deletedEmployees = [...new Set([...(data.deletedEmployees || []), id])];
+      const removedPayments = data.payments.filter(p => p.employeeId === id).map(p => p.id);
+      data.deletedPayments = [...new Set([...(data.deletedPayments || []), ...removedPayments])];
       data.employees = data.employees.filter(x => x.id !== id);
       data.payments = data.payments.filter(p => p.employeeId !== id);
       selectedEmployee = data.employees[0]?.id || null;
@@ -2411,7 +2422,8 @@
           name: $("employeeName").value.trim(),
           phone: $("employeePhone").value.trim(),
           salary: history[history.length - 1]?.salary ?? enteredSalary,
-          salaryHistory: history
+          salaryHistory: history,
+          updatedAt: Date.now()
         };
         data.employees[i] = obj;
       } else {
@@ -2421,7 +2433,8 @@
           phone: $("employeePhone").value.trim(),
           salary: enteredSalary,
           startMonth: $("employeeStart").value,
-          salaryHistory: [{ effectiveMonth: $("employeeStart").value, salary: enteredSalary }]
+          salaryHistory: [{ effectiveMonth: $("employeeStart").value, salary: enteredSalary }],
+          updatedAt: Date.now()
         };
         data.employees.push(obj);
         selectedEmployee = obj.id;
@@ -2454,11 +2467,12 @@
         amount: Number($("paymentAmount").value),
         date: $("paymentDate").value,
         note: $("paymentNote").value.trim(),
-        createdAt: Date.now()
+        createdAt: id ? (data.payments.find(x => x.id === id)?.createdAt || Date.now()) : Date.now(),
+        updatedAt: Date.now()
       };
       if (id) {
         const i = data.payments.findIndex(x => x.id === id);
-        p.createdAt = data.payments[i].createdAt;
+        if (i < 0) return;
         data.payments[i] = p;
       } else {
         data.payments.push(p);
@@ -2471,6 +2485,7 @@
 
     function deletePayment(id) {
       if (!confirm("Delete this payment entry? This will recalculate the outstanding balance.")) return;
+      data.deletedPayments = [...new Set([...(data.deletedPayments || []), id])];
       data.payments = data.payments.filter(p => p.id !== id);
       save();
       render();
@@ -2556,7 +2571,8 @@
           throw Error("Invalid backup");
         }
         if (!confirm("Restore this backup? Current records on this device will be replaced.")) return;
-        data = { version: 1, employees: parsed.employees, payments: parsed.payments };
+        data = { version: 1, employees: parsed.employees, payments: parsed.payments,
+          deletedEmployees: parsed.deletedEmployees || [], deletedPayments: parsed.deletedPayments || [] };
         save();
         selectedEmployee = data.employees[0]?.id || null;
         render();
