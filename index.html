@@ -2653,10 +2653,23 @@
 
     render();
     initializeSupabase().catch(err => { console.error("Supabase init:", err); $("supabaseStatus").textContent = "Cloud connection error: " + err.message; });
-    window.addEventListener("online", () => { if (cloudUser) scheduleSupabaseSync(); });
-    window.addEventListener("focus", pollCloudForUpdates);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) pollCloudForUpdates(); });
-    setInterval(pollCloudForUpdates, 30000);
+    // Automatic two-way sync: push local edits, pull remote edits frequently,
+    // and reconcile immediately when the app becomes active or connectivity returns.
+    window.addEventListener("online", () => {
+      if (cloudUser) {
+        setCloudStatus("Connection restored. Syncing automatically…", true);
+        scheduleSupabaseSync();
+        pollCloudForUpdates();
+      }
+    });
+    window.addEventListener("focus", () => { if (cloudUser) pollCloudForUpdates(); });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && cloudUser) pollCloudForUpdates();
+    });
+    // Poll while the app is open; mobile browsers may throttle timers in the background.
+    setInterval(() => {
+      if (cloudUser && !document.hidden && navigator.onLine) pollCloudForUpdates();
+    }, 10000);
   })();
   </script>
 
