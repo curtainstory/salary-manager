@@ -1771,7 +1771,7 @@
       if (cloudUser && !applyingCloud) scheduleSupabaseSync();
     }
 
-    function setCloudStatus(message, connected = !!googleToken) {
+    function setCloudStatus(message, connected = !!cloudUser) {
       const status = $("storageStatus");
       const subtitle = $("cloudSyncSubtitle");
       if (status) status.textContent = message;
@@ -1890,7 +1890,7 @@
 
     function scheduleSupabaseSync() {
       clearTimeout(cloudTimer);
-      cloudTimer = setTimeout(pushSupabaseData, 1000);
+      cloudTimer = setTimeout(() => { cloudTimer = null; pushSupabaseData(); }, 1000);
     }
     async function fetchCloudRow() {
       const r = await cloudClient.from("salary_manager_data").select("payload,revision").eq("owner_id", cloudUser.id).maybeSingle();
@@ -1899,7 +1899,8 @@
     }
     function validCloudPayload(p) { return p && Array.isArray(p.employees) && Array.isArray(p.payments); }
     async function pushSupabaseData() {
-      if (!cloudClient || !cloudUser || applyingCloud || cloudBusy || !navigator.onLine) return;
+      if (!cloudClient || !cloudUser || applyingCloud || !navigator.onLine) return;
+      if (cloudBusy) { scheduleSupabaseSync(); return; }
       cloudBusy = true;
       try {
         const snapshot = JSON.parse(JSON.stringify(data));
@@ -1931,7 +1932,7 @@
       } finally { applyingCloud = false; }
     }
     async function pollCloudForUpdates() {
-      if (!cloudUser || !navigator.onLine || cloudPollBusy || cloudBusy) return;
+      if (!cloudUser || !navigator.onLine || cloudPollBusy || cloudBusy || cloudTimer) return;
       cloudPollBusy = true;
       try {
         const row = await fetchCloudRow();
