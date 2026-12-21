@@ -1906,14 +1906,14 @@
         const snapshot = JSON.parse(JSON.stringify(data));
         const r = await cloudClient.rpc("save_salary_manager_data", { p_payload: snapshot, p_expected_revision: cloudRevision });
         if (r.error) {
-          if ((r.error.message || "").includes("REVISION_CONFLICT")) {
+          if ((r.error.message || "").includes("SALARY_DATA_CONFLICT") || (r.error.message || "").includes("REVISION_CONFLICT")) {
             setCloudStatus("Sync paused: cloud data changed on another device. Reload before editing further.", true);
             alert("A newer cloud copy exists. Your local copy has NOT overwritten it. Export a JSON backup, then reload this app to get the latest cloud records.");
             return;
           }
           throw r.error;
         }
-        cloudRevision = Number(r.data);
+        cloudRevision = Number(Array.isArray(r.data) ? r.data[0]?.saved_revision : r.data?.saved_revision ?? r.data);
         setCloudStatus("Cloud sync complete at " + new Date().toLocaleTimeString("en-IN", {hour:"2-digit",minute:"2-digit"}), true);
       } catch (err) {
         console.error("Supabase sync failed:", err);
