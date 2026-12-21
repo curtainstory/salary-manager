@@ -1,0 +1,43 @@
+SALARY MANAGER PWA — CLOUD BACKEND SETUP
+
+Current app
+-----------
+This is a Progressive Web App. Keep GitHub Pages as the app host. Do not package
+separate native Android/iOS/Windows/Linux applications.
+
+Cloud design
+------------
+- One owner account, signed in on all devices.
+- Supabase Postgres stores the owner's employee and payment data.
+- Row Level Security limits access to auth.uid() (the signed-in owner).
+- Local browser storage remains available for offline operation.
+- Google Drive JSON export remains an independent recovery option.
+- The database save RPC uses revision checking to reject stale overwrites.
+
+FREE-ONLY SETUP
+---------------
+1. Create a Supabase project on the Free plan. Do not enable billing or upgrade.
+2. In Supabase SQL Editor, run supabase/schema.sql.
+3. In Project Settings > API, copy the Project URL and publishable/anon key.
+4. Put those two public values in cloud-config.js.
+   Do not use a service_role key in this website.
+5. In Authentication > Providers, enable Email.
+6. In Authentication > URL Configuration, set the Site URL to:
+   https://curtainstory.github.io/salary-manager/
+   Add that same URL to Redirect URLs.
+7. Deploy the repository to GitHub Pages and open the PWA on the first device.
+8. Sign in with the owner's email address. Use that same account on each device.
+
+RECOVERY
+--------
+On a replacement device, open the PWA, sign in with the same owner account and
+download the cloud copy. Keep periodic JSON exports in Google Drive as a separate
+backup. Supabase Free projects may pause after inactivity and do not include
+automatic database backups; resume the project if paused and retain independent
+exports.
+
+IMPORTANT
+---------
+The SQL backend is prepared, but cloud sync must not be considered active until
+the project URL/key are configured and the PWA's cloud adapter is connected.
+Do not delete local browser data until a cloud restore has been verified.
