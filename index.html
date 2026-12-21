@@ -1670,7 +1670,7 @@
 <div class="settings-warning" style="margin-bottom:14px"><b>Owner cloud account</b><p id="supabaseStatus">Checking cloud configuration…</p>
 <label>Email address <input id="supabaseEmail" type="email" autocomplete="username" placeholder="Owner email"></label>
 <label>Password <input id="supabasePassword" type="password" autocomplete="current-password" placeholder="Password (minimum 8 characters)"></label>
-<div class="dialog-actions"><button class="btn btn-primary" type="button" id="supabaseSignIn">Sign in</button><button class="btn btn-secondary" type="button" id="supabaseSignUp">Create account</button><button class="btn btn-danger" type="button" id="supabaseSignOut" hidden>Sign out</button></div>
+<div class="dialog-actions"><button class="btn btn-primary" type="button" id="supabaseSignIn">Sign in</button><button class="btn btn-secondary" type="button" id="supabaseSignUp">Create account</button><button class="btn btn-secondary" type="button" id="supabaseResend">Resend confirmation</button><button class="btn btn-danger" type="button" id="supabaseSignOut" hidden>Sign out</button></div>
 <small>Use the same owner account on all devices. Records save locally first and sync when online. Keep exporting JSON backups.</small></div>
     <div class="settings-warning">
       <b>Storage:</b> Salary Manager saves changes on this device first. When Google Drive is connected, it also backs up changes to your private Google Drive app-data area. Keep JSON exports as an additional safety copy.
@@ -1981,12 +1981,23 @@
       if (!cloudClient) throw new Error("Cloud service is not configured.");
       const email = $("supabaseEmail").value.trim(), password = $("supabasePassword").value;
       if (!email || password.length < 8) throw new Error("Enter the owner email and a password of at least 8 characters.");
+      const emailRedirectTo = window.location.origin + window.location.pathname;
       const r = createAccount
-        ? await cloudClient.auth.signUp({ email, password })
+        ? await cloudClient.auth.signUp({ email, password, options: { emailRedirectTo } })
         : await cloudClient.auth.signInWithPassword({ email, password });
       if (r.error) throw r.error;
       if (createAccount && !r.data.session) { $("supabaseStatus").textContent = "Account created. Confirm your email, then sign in."; return; }
       if (r.data.user) await finishOwnerSignIn(r.data.user);
+    }
+
+    async function resendOwnerConfirmation() {
+      if (!cloudClient) throw new Error("Cloud service is not configured.");
+      const email = $("supabaseEmail").value.trim();
+      if (!email) throw new Error("Enter your owner email address first.");
+      const emailRedirectTo = window.location.origin + window.location.pathname;
+      const r = await cloudClient.auth.resend({ type: "signup", email, options: { emailRedirectTo } });
+      if (r.error) throw r.error;
+      $("supabaseStatus").textContent = "A fresh confirmation email has been requested. Open the newest email and confirm promptly.";
     }
 
     function toast(msg) {
@@ -2460,6 +2471,7 @@
     $("cloudSyncBtn").onclick = () => pushSupabaseData();
     $("supabaseSignIn").onclick = () => ownerAuthentication(false).catch(err => alert(err.message));
     $("supabaseSignUp").onclick = () => ownerAuthentication(true).catch(err => alert(err.message));
+    $("supabaseResend").onclick = () => resendOwnerConfirmation().catch(err => alert(err.message));
     $("supabaseSignOut").onclick = async () => { if (cloudClient) await cloudClient.auth.signOut(); };
 
     $("exportBtn").onclick = () => {
