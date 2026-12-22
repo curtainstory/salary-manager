@@ -1,4 +1,4 @@
-const CACHE = "salary-manager-pwa-v6";
+const CACHE = "salary-manager-pwa-v7";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./cloud-config.js"];
 
 self.addEventListener("install", event => {
